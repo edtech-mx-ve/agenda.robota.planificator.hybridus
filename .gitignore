@@ -1,0 +1,21 @@
+﻿# Entorno virtual
+.venv/
+
+# Caché de Python
+__pycache__/
+*.pyc
+
+# Pytest
+.pytest_cache/
+
+# Variables de entorno / secretos
+.env
+.env.*
+
+# Datos generados durante ejecución
+data/runtime/cases.json
+data/runtime/audit.jsonl
+
+# Metadatos de paquetes Python
+*.egg-info/
+data/cases.json

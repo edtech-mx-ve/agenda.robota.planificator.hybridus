@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Planificador híbrido de logística robótica con STRIPS, heurísticas, Bayes, CBR y reglas.">
+  <title>Agenda Robota Planificator Hybridus</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <img src="/static/agenda-robota-logo.png" class="brand-logo" width="72" height="72" alt="Logo de Agenda Robota Planificator Hybridus">
+      <div>
+        <p class="eyebrow">Planificación inteligente · STRIPS · A* · Bayes · CBR</p>
+        <h1>Agenda Robota Planificator Hybridus</h1>
+      </div>
+    </div>
+    <span class="version" id="version">v0.9.0</span>
+  </header>
+
+  <main id="main" class="layout">
+    <section class="panel" aria-labelledby="config-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Escenario 6×6</p>
+          <h2 id="config-title">Configurar planificación</h2>
+        </div>
+        <span class="status-chip" id="api-status">Comprobando API…</span>
+      </div>
+
+      <form id="planner-form">
+        <label for="robot-cell">Celda inicial del robot
+          <select id="robot-cell" name="robot-cell" required></select>
+        </label>
+
+        <label for="package-cell">Celda del paquete
+          <select id="package-cell" name="package-cell" required></select>
+        </label>
+
+        <label for="destination-cell">Celda destino
+          <select id="destination-cell" name="destination-cell" required></select>
+        </label>
+
+        <label>Batería inicial (%)
+          <input id="battery" name="battery" type="number" min="0" max="100" value="70" required>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="retain-case" type="checkbox" checked>
+          <span>Retener experiencia exitosa en CBR</span>
+        </label>
+
+        <button id="plan-button" type="submit">Generar plan</button>
+        <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="map-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Visualización</p>
+          <h2 id="map-title">Almacén</h2>
+        </div>
+        <span class="legend">S Inicio · R Robot · P Paquete · D Destino · X Obstáculo · B Recarga</span>
+      </div>
+      <div id="warehouse-grid" class="warehouse-grid" aria-label="Mapa del almacén 6 por 6"></div>
+      <p class="map-note">Las celdas sombreadas representan obstáculos fijos del escenario académico.</p>
+    </section>
+
+      <section class="panel animation-panel execution-module" aria-labelledby="animation-title">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">Ejecución paso a paso</p>
+            <h3 id="animation-title">Movimiento por fases</h3>
+          </div>
+          <span class="status-chip neutral" id="animation-status">Esperando plan</span>
+        </div>
+
+        <div class="phase-progress" id="phase-progress" aria-live="polite">
+          <span>1 CBR</span>
+          <span>2 Reglas</span>
+          <span>3 STRIPS/A*</span>
+          <span>4 Bayes</span>
+          <span>5 Ética</span>
+          <span>6 Retain</span>
+        </div>
+
+        <div class="playback-controls">
+          <button type="button" id="play-plan" disabled>▶ Reproducir</button>
+          <button type="button" id="pause-plan" disabled>⏸ Pausar</button>
+          <button type="button" id="restart-plan" disabled>↻ Reiniciar</button>
+          <label for="speed-select">Velocidad
+            <select id="speed-select">
+              <option value="1200">Lenta</option>
+              <option value="700" selected>Normal</option>
+              <option value="350">Rápida</option>
+            </select>
+          </label>
+        </div>
+
+        <p class="movement-message" id="movement-message">
+          Genera un plan para visualizar cada acción.
+        </p>
+    </section>
+
+
+
+    <section class="panel results-panel" aria-labelledby="results-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Resultado</p>
+          <h2 id="results-title">Decisión del planificador</h2>
+        </div>
+        <span class="status-chip neutral" id="supervision-chip">Sin ejecutar</span>
+      </div>
+
+      <div class="metrics" id="metrics" aria-live="polite">
+        <article><span>Acciones</span><strong>—</strong></article>
+        <article><span>Costo</span><strong>—</strong></article>
+        <article><span>Riesgo</span><strong>—</strong></article>
+        <article><span>Expandidos</span><strong>—</strong></article>
+      </div>
+
+      <div class="result-columns">
+        <div>
+          <h3>Explicación</h3>
+          <ul id="explanation-list" class="explanation-list">
+            <li>Ejecuta una planificación para obtener la trazabilidad.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Conocimiento</h3>
+          <dl class="trace-list" id="trace-list">
+            <div><dt>Caso CBR</dt><dd>—</dd></div>
+            <div><dt>Similitud</dt><dd>—</dd></div>
+            <div><dt>Reglas</dt><dd>—</dd></div>
+            <div><dt>Severidad</dt><dd>—</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="route-panel" aria-labelledby="route-title">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">Explicabilidad de la ruta</p>
+            <h3 id="route-title">¿Por qué eligió este recorrido?</h3>
+          </div>
+          <span class="status-chip neutral" id="route-status">Sin comparar</span>
+        </div>
+
+        <p id="route-reason" class="route-reason">
+          Genera un plan para comparar la ruta corta con la ruta seleccionada.
+        </p>
+
+        <div class="route-comparison">
+          <article>
+            <span>Ruta corta A*</span>
+            <strong id="short-route">—</strong>
+            <small id="short-metrics">—</small>
+          </article>
+          <article>
+            <span>Ruta seleccionada A* + Bayes</span>
+            <strong id="selected-route">—</strong>
+            <small id="selected-metrics">—</small>
+          </article>
+        </div>
+
+        <p class="route-avoidance" id="route-avoidance"></p>
+      </div>
+
+      <div class="energy-panel" aria-labelledby="energy-title">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">Recurso limitado</p>
+            <h3 id="energy-title">Batería y recarga</h3>
+          </div>
+          <span class="status-chip neutral" id="energy-status">Sin evaluar</span>
+        </div>
+
+        <div class="energy-metrics">
+          <article><span>Mínimo directo</span><strong id="energy-direct">—</strong></article>
+          <article><span>Hasta recarga</span><strong id="energy-station">—</strong></article>
+          <article><span>Recargas usadas</span><strong id="energy-recharges">—</strong></article>
+          <article><span>Batería final</span><strong id="energy-final">—</strong></article>
+        </div>
+
+        <p id="energy-message" class="energy-message">
+          Genera un plan para evaluar la autonomía y la necesidad de recarga.
+        </p>
+      </div>
+
+      <div class="learning-panel" aria-labelledby="learning-title">
+        <div>
+          <p class="eyebrow">Memoria experiencial</p>
+          <h3 id="learning-title">Aprendizaje CBR</h3>
+        </div>
+        <div class="learning-metrics">
+          <article>
+            <span>Casos antes</span>
+            <strong id="memory-before">—</strong>
+          </article>
+          <article>
+            <span>Casos después</span>
+            <strong id="memory-after">—</strong>
+          </article>
+          <article>
+            <span>Caso aprendido</span>
+            <strong id="learned-case">—</strong>
+          </article>
+        </div>
+        <p id="learning-message" class="learning-message">
+          La memoria CBR se actualizará cuando una experiencia exitosa sea retenida.
+        </p>
+      </div>
+
+      <div class="cbr-cases-panel" aria-labelledby="cbr-cases-title">
+        <div class="section-heading compact">
+          <div>
+            <p class="eyebrow">Memoria persistente</p>
+            <h3 id="cbr-cases-title">Casos aprendidos CBR</h3>
+          </div>
+          <button type="button" class="secondary-button" id="cases-toggle"
+                  aria-expanded="false" aria-controls="cases-content">
+            Ver memoria CBR
+          </button>
+        </div>
+
+        <div id="cases-content" hidden>
+          <div class="memory-meta">
+            <span><strong id="cases-count">0</strong> casos</span>
+            <span>Persistencia: <code id="cases-persistence">data/runtime/cases.json</code></span>
+            <span>Umbral de reutilización: <strong id="cases-threshold">0.70</strong></span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="cases-table">
+              <thead>
+                <tr>
+                  <th scope="col">Caso</th>
+                  <th scope="col">Robot</th>
+                  <th scope="col">Paquete</th>
+                  <th scope="col">Destino</th>
+                  <th scope="col">Batería</th>
+                  <th scope="col">Acciones</th>
+                  <th scope="col">Costo</th>
+                  <th scope="col">Riesgo</th>
+                  <th scope="col">Éxito</th>
+                </tr>
+              </thead>
+              <tbody id="cases-body">
+                <tr><td colspan="9">No hay casos retenidos.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="plan-wrapper">
+        <h3>Plan STRIPS</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">Acción</th>
+                <th scope="col">Origen</th>
+                <th scope="col">Destino</th>
+                <th scope="col">Batería</th>
+                <th scope="col">Riesgo</th>
+                <th scope="col">PRE / ADD / DEL</th>
+              </tr>
+            </thead>
+            <tbody id="plan-body">
+              <tr><td colspan="7">Aún no se ha generado un plan.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <section class="panel help-panel" aria-labelledby="help-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Ayuda</p>
+          <h2 id="help-title">¿Cómo funciona Agenda Robota Planificator Hybridus?</h2>
+        </div>
+        <button type="button" class="help-toggle" id="help-toggle"
+                aria-expanded="false" aria-controls="help-content">
+          Mostrar ayuda
+        </button>
+      </div>
+
+      <div id="help-content" class="help-content" hidden>
+        <div class="help-grid" aria-labelledby="instructions-title">
+          <h3 id="instructions-title" class="visually-hidden">Instrucciones de uso</h3>
+          <article>
+            <h3>1. Configurar escenario</h3>
+            <p>
+              Selecciona Robot, Paquete y Destino con coordenadas A1–F6,
+              define la batería inicial y decide si deseas retener el caso en CBR.
+            </p>
+          </article>
+
+          <article>
+            <h3>2. Generar plan</h3>
+            <p>
+              El sistema aplica CBR, un Sistema Basado en Reglas, STRIPS, A*, heurística, una red bayesiana y supervisión ética para construir y validar el plan.
+            </p>
+          </article>
+
+          <article>
+            <h3>3. Reproducir movimiento</h3>
+            <p>
+              Usa Reproducir, Pausar y Reiniciar para observar MOVE, PICK_UP,
+              RECHARGE y DELIVER sobre el almacén.
+            </p>
+          </article>
+
+          <article>
+            <h3>4. Leer STRIPS</h3>
+            <p>
+              PRE = condiciones requeridas; ADD = hechos agregados;
+              DEL = hechos eliminados.
+            </p>
+          </article>
+
+          <article>
+            <h3>5. Aprendizaje CBR</h3>
+            <p>
+              Retrieve → Reuse → Revise → Retain. La memoria muestra casos antes,
+              casos después, caso recuperado y nuevo caso retenido.
+            </p>
+          </article>
+
+          <article>
+            <h3>6. Riesgo y supervisión</h3>
+            <p>
+              Revisa costo, riesgo bayesiano, reglas activadas y si la decisión
+              queda autoaprobada, con advertencia o requiere revisión humana.
+            </p>
+          </article>
+        </div>
+
+        <div class="help-reference">
+          <article class="help-reference-card">
+            <h3>Batería y recarga</h3>
+            <p>
+              La batería se expresa en <strong>porcentaje de 0 % a 100 %</strong>.
+              En este modelo académico, <strong>cada MOVE consume 1 punto porcentual</strong>.
+            </p>
+            <p>
+              Si la batería no alcanza para completar la misión, pero sí para llegar
+              a la estación <strong>F1</strong>, el planificador puede insertar
+              <strong>RECHARGE</strong>. La recarga restaura la batería a
+              <strong>100 %</strong>.
+            </p>
+            <p>
+              Si la batería no alcanza ni para la misión ni para llegar a F1,
+              el escenario se declara <strong>energéticamente inviable</strong>.
+            </p>
+          </article>
+
+          <article class="help-reference-card">
+            <h3>Coordenadas</h3>
+            <p>
+              La interfaz muestra A1–F6. Internamente Python conserva tuplas
+              numéricas: A1=(0,0), C3=(2,2), F6=(5,5).
+            </p>
+          </article>
+
+          <article class="help-reference-card">
+            <h3>Fórmulas clave</h3>
+            <p class="help-formula"><strong>S′ = (S − DEL) ∪ ADD</strong></p>
+            <p class="help-formula">
+              <strong>c<sub>efectivo</sub> = c<sub>base</sub> + λ · riesgo</strong>
+            </p>
+          </article>
+          <article class="help-reference-card cbr-help-card">
+            <h3>Memoria CBR: generación, pesos y similitud</h3>
+            <p>
+              Un caso se genera en <strong>Retain</strong> únicamente cuando el plan
+              alcanzó la meta. Su identificador se crea automáticamente como
+              <code>CASE-XXXXXXXX</code>, usando 8 caracteres hexadecimales aleatorios,
+              y se persiste en <code>data/runtime/cases.json</code>.
+            </p>
+            <p>
+              El caso conserva: posición inicial del robot, posición del paquete,
+              destino, batería inicial, obstáculos, secuencia de acciones, costo,
+              riesgo acumulado y éxito.
+            </p>
+            <div class="weight-table-wrap">
+              <table class="weight-table">
+                <thead>
+                  <tr><th>Característica</th><th>Peso</th><th>Cálculo</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Robot inicial</td><td>0.15</td><td>Distancia Manhattan normalizada</td></tr>
+                  <tr><td>Paquete inicial</td><td>0.25</td><td>Distancia Manhattan normalizada</td></tr>
+                  <tr><td>Destino</td><td>0.30</td><td>Distancia Manhattan normalizada</td></tr>
+                  <tr><td>Batería</td><td>0.10</td><td>1 − |Δ batería| / 100</td></tr>
+                  <tr><td>Obstáculos</td><td>0.20</td><td>Similitud de Jaccard</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="help-formula">
+              <strong>Sim(C<sub>nuevo</sub>, C<sub>i</sub>) =
+              Σ w<sub>j</sub> · s<sub>j</sub></strong>
+            </p>
+            <p>
+              Los pesos suman <strong>1.00</strong>. El umbral de reutilización actual
+              es <strong>0.70</strong>: por encima de ese valor el caso puede orientar
+              el nuevo plan, pero STRIPS/A* y las reglas vuelven a validarlo.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <strong>Agenda Robota Planificator Hybridus</strong>
+    <span> · v0.9.9 · planificación inteligente híbrida 6×6</span>
+  </footer>
+</body>
+</html>
