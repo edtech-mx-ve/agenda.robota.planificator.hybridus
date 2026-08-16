@@ -958,3 +958,135 @@ tr.current-action {
     inset 0 0 0 3px #64748b,
     0 0 0 4px #f59e0b;
 }
+
+/* HEADER_HYBRIDUS_IDENTITY_V1 */
+.hybridus-identity {
+  align-items: flex-start;
+  gap: 2rem;
+  min-height: 168px;
+  padding: 1.45rem 1.5rem 1.55rem;
+}
+
+.hybridus-identity .brand {
+  align-items: center;
+  gap: 1.35rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.hybridus-identity .brand-logo {
+  width: 112px;
+  height: 112px;
+  min-width: 112px;
+  flex: 0 0 112px;
+  border-radius: 16px;
+  object-fit: contain;
+}
+
+.hybridus-identity .brand-copy {
+  min-width: 0;
+  max-width: 930px;
+}
+
+.hybridus-identity .eyebrow {
+  margin-bottom: .45rem;
+  font-size: .74rem;
+  line-height: 1.35;
+}
+
+.hybridus-identity h1 {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 2.7rem);
+  line-height: 1.02;
+  letter-spacing: -.025em;
+}
+
+.hybridus-identity .brand-purpose {
+  max-width: 880px;
+  margin: .8rem 0 0;
+  color: var(--muted);
+  font-size: clamp(.95rem, 1.45vw, 1.06rem);
+  line-height: 1.5;
+}
+
+.hybridus-identity .version {
+  flex: 0 0 auto;
+  margin-top: .15rem;
+}
+
+@media (max-width: 900px) {
+  .hybridus-identity {
+    min-height: 145px;
+    gap: 1rem;
+    padding: 1.15rem;
+  }
+
+  .hybridus-identity .brand {
+    gap: 1rem;
+  }
+
+  .hybridus-identity .brand-logo {
+    width: 92px;
+    height: 92px;
+    min-width: 92px;
+    flex-basis: 92px;
+  }
+
+  .hybridus-identity h1 {
+    font-size: clamp(1.7rem, 5vw, 2.2rem);
+  }
+}
+
+@media (max-width: 620px) {
+  .hybridus-identity {
+    display: grid;
+    grid-template-columns: 1fr;
+    min-height: 0;
+    gap: .85rem;
+    padding: 1rem;
+  }
+
+  .hybridus-identity .brand {
+    align-items: flex-start;
+    gap: .85rem;
+  }
+
+  .hybridus-identity .brand-logo {
+    width: 76px;
+    height: 76px;
+    min-width: 76px;
+    flex-basis: 76px;
+    border-radius: 12px;
+  }
+
+  .hybridus-identity h1 {
+    font-size: 1.58rem;
+  }
+
+  .hybridus-identity .brand-purpose {
+    margin-top: .55rem;
+    font-size: .9rem;
+    line-height: 1.45;
+  }
+
+  .hybridus-identity .version {
+    justify-self: start;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .hybridus-identity .brand {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .hybridus-identity .brand-logo {
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    flex-basis: 72px;
+  }
+}
