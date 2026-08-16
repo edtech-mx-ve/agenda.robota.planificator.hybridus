@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agenda-robota-planificator-hybridus"
-version = "0.9.9"
-description = "Sprint 1: núcleo STRIPS 6x6 para Agenda Robota Planificator Hybridus."
+version = "0.9.10"
+description = "Planificador híbrido 6x6 con STRIPS, A*, riesgo bayesiano, CBR, reglas y supervisión ética."
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.116,<1.0",

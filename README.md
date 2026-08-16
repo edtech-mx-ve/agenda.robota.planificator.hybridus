@@ -1,12 +1,12 @@
 # Agenda Robota Planificator Hybridus
 
-**Versión actual:** 0.9.9  
-**Estado:** versión candidata a despliegue público  
+**Versión actual:** 0.9.10  
+**Estado:** desplegada públicamente en Render  
 **Paquete Python:** `planificator_hybridus`  
 **Interfaz local:** `http://127.0.0.1:8000/`  
 **API interactiva:** `http://127.0.0.1:8000/docs`  
 **Repositorio oficial:** https://github.com/edtech-mx-ve/agenda.robota.planificator.hybridus  
-**Aplicación pública:** pendiente de despliegue  
+**Aplicación pública:** https://agenda-robota-planificator-hybridus.onrender.com/  
 **Secretos requeridos:** ninguno para la configuración académica actual
 
 ## Planificación híbrida, probabilística, basada en casos y explicable para un robot autónomo
@@ -473,7 +473,7 @@ Primera publicación limpia:
 git init
 git branch -M main
 git add .
-git commit -m "release: Agenda Robota Planificator Hybridus 0.9.9"
+git commit -m "release: Agenda Robota Planificator Hybridus 0.9.10"
 git remote add origin https://github.com/edtech-mx-ve/agenda.robota.planificator.hybridus.git
 git push -u origin main
 ```
@@ -506,8 +506,41 @@ Después del despliegue deben verificarse:
  /api/v1/health
 ```
 
-La URL pública se incorporará aquí cuando el servicio quede efectivamente
-desplegado. No se declara una URL pública antes de verificarla.
+Aplicación pública verificada:
+
+```text
+https://agenda-robota-planificator-hybridus.onrender.com/
+```
+
+
+### URLs públicas
+
+```text
+Aplicación:
+https://agenda-robota-planificator-hybridus.onrender.com/
+
+Swagger:
+https://agenda-robota-planificator-hybridus.onrender.com/docs
+
+Health:
+https://agenda-robota-planificator-hybridus.onrender.com/api/v1/health
+
+Memoria CBR:
+https://agenda-robota-planificator-hybridus.onrender.com/api/v1/cases
+```
+
+La ruta raíz admite `GET /` y `HEAD /`. Esto evita respuestas 405 ante sondas
+ligeras de disponibilidad que utilicen `HEAD`.
+
+### Python en Render
+
+El repositorio incluye:
+
+```text
+.python-version
+```
+
+con Python `3.12.11`, alineado con el entorno utilizado para validación local.
 
 ### Persistencia en producción
 

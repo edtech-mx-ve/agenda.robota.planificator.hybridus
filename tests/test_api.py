@@ -15,7 +15,7 @@ def test_health_endpoint():
     assert response.status_code == 200
     payload = response.json()
     assert payload["status"] == "ok"
-    assert payload["version"] == "0.9.9"
+    assert payload["version"] == "0.9.10"
 
 
 def test_dashboard_is_served():

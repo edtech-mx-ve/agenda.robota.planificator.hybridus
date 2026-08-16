@@ -370,6 +370,11 @@ def create_app() -> FastAPI:
     def dashboard() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 
+    @app.head("/", include_in_schema=False)
+    def dashboard_head() -> None:
+        """Health probe ligero para proveedores que consultan HEAD /."""
+        return None
+
 
     @app.get("/favicon.ico", include_in_schema=False)
     def favicon() -> FileResponse:
