@@ -1247,3 +1247,259 @@ tr.current-action {
     font-size: .94rem;
   }
 }
+
+/* HEADER_HYBRIDUS_MOBILE_RESPONSIVE_V4
+   Ajuste móvil inspirado en Agenda Robota STRIPS.
+   No modifica escritorio, API ni lógica.
+*/
+
+@media (max-width: 759px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .site-header.hybridus-identity {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: .75rem;
+    row-gap: .35rem;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    margin: 0 auto;
+    padding: .85rem 1rem 1.05rem;
+  }
+
+  .hybridus-identity .brand,
+  .hybridus-identity .brand-copy {
+    display: contents;
+  }
+
+  .hybridus-identity .eyebrow {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    margin: 0 0 .2rem;
+    padding: 0;
+    font-size: .64rem;
+    line-height: 1.35;
+    letter-spacing: .055em;
+    overflow-wrap: anywhere;
+  }
+
+  .hybridus-identity .brand-logo {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+    margin: 0;
+    border-radius: 0;
+    object-fit: contain;
+  }
+
+  .hybridus-identity h1 {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    font-size: clamp(1.5rem, 7.2vw, 1.72rem);
+    line-height: .97;
+    letter-spacing: -.025em;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .hybridus-identity h1 span {
+    display: block;
+    white-space: normal;
+  }
+
+  .hybridus-identity .brand-purpose {
+    grid-column: 1 / 3;
+    grid-row: 3;
+    width: 100%;
+    max-width: 100%;
+    margin: .65rem 0 0;
+    font-size: .84rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  /* En móvil la versión no compite con la identidad, igual que en STRIPS. */
+  .hybridus-identity .version {
+    display: none;
+  }
+
+  .layout,
+  .site-footer {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .layout {
+    padding-left: .7rem;
+    padding-right: .7rem;
+  }
+
+  .panel,
+  .results-panel,
+  .help-panel,
+  .help-content,
+  .help-grid,
+  .help-reference,
+  .help-reference-card,
+  .help-grid article,
+  .cbr-help-card,
+  .execution-module,
+  .animation-panel,
+  .learning-panel,
+  .energy-panel,
+  .route-panel,
+  .cbr-cases-panel,
+  .result-columns,
+  .plan-wrapper {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .help-panel {
+    overflow: hidden;
+    padding: .85rem;
+  }
+
+  .help-grid,
+  .help-reference {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .help-grid article,
+  .help-reference-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    padding: .8rem;
+  }
+
+  .help-grid p,
+  .help-reference-card p,
+  .help-reference-card li,
+  .help-reference-card code,
+  .help-content p,
+  .help-content li {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .help-formula {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: .65rem .7rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .weight-table-wrap,
+  .table-scroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .weight-table,
+  table {
+    max-width: none;
+  }
+
+  input,
+  select,
+  button,
+  textarea {
+    max-width: 100%;
+  }
+
+  .section-heading {
+    min-width: 0;
+    max-width: 100%;
+    gap: .55rem;
+  }
+
+  .section-heading > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .warehouse-grid {
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: repeat(6, minmax(34px, 1fr));
+    gap: .3rem;
+  }
+
+  .cell {
+    min-width: 0;
+    font-size: clamp(.68rem, 3.4vw, .9rem);
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header.hybridus-identity {
+    grid-template-columns: 58px minmax(0, 1fr);
+    column-gap: .65rem;
+    padding: .8rem .7rem 1rem;
+  }
+
+  .hybridus-identity .eyebrow {
+    font-size: .59rem;
+    letter-spacing: .045em;
+  }
+
+  .hybridus-identity .brand-logo {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+  }
+
+  .hybridus-identity h1 {
+    font-size: clamp(1.38rem, 7.2vw, 1.55rem);
+  }
+
+  .hybridus-identity .brand-purpose {
+    margin-top: .55rem;
+    font-size: .81rem;
+    line-height: 1.48;
+  }
+
+  .layout {
+    padding-left: .6rem;
+    padding-right: .6rem;
+  }
+
+  .panel {
+    padding: .9rem;
+  }
+
+  .help-panel {
+    padding: .75rem;
+  }
+
+  .warehouse-grid {
+    grid-template-columns: repeat(6, minmax(31px, 1fr));
+    gap: .25rem;
+  }
+}
